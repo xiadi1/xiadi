@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>夏帝云盘</title>
+    <style>
+        :root {
+            --bg: #0a0a14;
+            --card-bg: #13132b;
+            --border: #1e1e3a;
+            --text: #e0e0f0;
+            --subtext: #a0a0c0;
+            --accent1: #ff6b6b;
+            --accent2: #4ecdc4;
+            --accent3: #ffe66d;
+            --accent1-glow: rgba(255, 107, 107, 0.25);
+            --accent2-glow: rgba(78, 205, 196, 0.25);
+            --accent3-glow: rgba(255, 230, 109, 0.25);
+            --gradient1: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            --gradient2: linear-gradient(135deg, #4ecdc4, #2ed573);
+            --gradient3: linear-gradient(135deg, #ffe66d, #ffa502);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 星空粒子背景 */
+        .stars-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 主容器 */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 900px;
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 50px;
+        }
+
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            position: relative;
+        }
+
+        .header .logo-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 20px 50px rgba(108, 92, 231, 0.45), 0 0 0 6px rgba(108, 92, 231, 0.12);
+            animation: floatIcon 3s ease-in-out infinite;
+            position: relative;
+        }
+
+        .header .logo-icon::after {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 28px;
+            border: 2px solid rgba(162, 155, 254, 0.35);
+            animation: pulseRing 3s ease-in-out infinite;
+        }
+
+        @keyframes floatIcon {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes pulseRing {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.08);
+                opacity: 1;
+            }
+        }
+
+        .header .site-title {
+            font-size: 2.6rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            background: linear-gradient(135deg, #c4b5fd, #f0e6ff, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+            margin-bottom: 6px;
+        }
+
+        .header .site-subtitle {
+            font-size: 0.95rem;
+            color: #7c7caa;
+            letter-spacing: 0.15em;
+            font-weight: 400;
+        }
+
+        /* 卡片网格 */
+        .cards-grid {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* 通用卡片样式 */
+        .card {
+            flex: 1 1 260px;
+            max-width: 320px;
+            min-width: 240px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px 26px 30px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 16px;
+            text-decoration: none;
+            color: inherit;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            opacity: 0.08;
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+
+        .card:hover::before {
+            opacity: 0.18;
+            transform: scale(1.8);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 卡片1 - 天子八级号卡网 */
+        .card.card-shop {
+            border-top: 3px solid #ff6b6b;
+        }
+        .card.card-shop::before {
+            background: var(--accent1);
+        }
+        .card.card-shop:hover {
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 50px var(--accent1-glow);
+        }
+        .card.card-shop .card-icon-wrapper {
+            background: var(--gradient1);
+            box-shadow: 0 12px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        /* 卡片2 - 公益直装网盘 */
+        .card.card-pan {
+            border-top: 3px solid #4ecdc4;
+        }
+        .card.card-pan::before {
+            background: var(--accent2);
+        }
+        .card.card-pan:hover {
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 50px var(--accent2-glow);
+        }
+        .card.card-pan .card-icon-wrapper {
+            background: var(--gradient2);
+            box-shadow: 0 12px 30px rgba(78, 205, 196, 0.4);
+        }
+
+        /* 卡片3 - QQ群 */
+        .card.card-qq {
+            border-top: 3px solid #ffe66d;
+            cursor: default;
+        }
+        .card.card-qq::before {
+            background: var(--accent3);
+        }
+        .card.card-qq:hover {
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 50px var(--accent3-glow);
+        }
+        .card.card-qq .card-icon-wrapper {
+            background: var(--gradient3);
+            box-shadow: 0 12px 30px rgba(255, 230, 109, 0.4);
+        }
+        .card.card-qq .qq-number {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .card.card-qq .qq-number:hover {
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 230, 109, 0.7);
+        }
+
+        /* 卡片图标容器 */
+        .card-icon-wrapper {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+            transition: transform 0.4s ease;
+        }
+        .card:hover .card-icon-wrapper {
+            transform: scale(1.08) rotate(-3deg);
+        }
+
+        /* 卡片文字 */
+        .card .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #f0f0f8;
+            letter-spacing: 0.04em;
+            line-height: 1.3;
+        }
+
+        .card .card-desc {
+            font-size: 0.85rem;
+            color: #8a8ab0;
+            letter-spacing: 0.03em;
+            line-height: 1.5;
+        }
+
+        .card .card-action-hint {
+            font-size: 0.78rem;
+            color: #5e5e90;
+            letter-spacing: 0.06em;
+            margin-top: auto;
+            transition: color 0.3s ease;
+        }
+        .card:hover .card-action-hint {
+            color: #b0b0d8;
+        }
+        .card.card-qq:hover .card-action-hint {
+            color: #ffe66d;
+        }
+
+        /* QQ号码特殊样式 */
+        .qq-number {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: #ffe66d;
+            font-variant-numeric: tabular-nums;
+            font-family: 'SF Mono', 'JetBrains Mono', 'Consolas', 'Menlo', monospace;
+            transition: all 0.3s ease;
+            padding: 6px 16px;
+            border-radius: 10px;
+            background: rgba(255, 230, 109, 0.08);
+            border: 1px dashed rgba(255, 230, 109, 0.3);
+            display: inline-block;
+        }
+        .qq-number:hover {
+            background: rgba(255, 230, 109, 0.18);
+            border-color: rgba(255, 230, 109, 0.7);
+        }
+
+        /* Toast提示 */
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #1e1e3a;
+            color: #e0e0f0;
+            border: 1px solid #3a3a5e;
+            padding: 12px 26px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            letter-spacing: 0.04em;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.success {
+            border-color: #4ecdc4;
+            color: #4ecdc4;
+        }
+
+        /* 响应式 */
+        @media (max-width: 640px) {
+            .cards-grid {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            .card {
+                max-width: 100%;
+                width: 100%;
+                padding: 28px 20px 24px;
+            }
+            .header .site-title {
+                font-size: 2rem;
+            }
+            .header .logo-icon {
+                width: 64px;
+                height: 64px;
+                font-size: 30px;
+                border-radius: 18px;
+            }
+            .qq-number {
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .header .site-title {
+                font-size: 1.6rem;
+            }
+            .card .card-title {
+                font-size: 1rem;
+            }
+            .qq-number {
+                font-size: 1.1rem;
+                padding: 4px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 星空画布 -->
+    <canvas class="stars-canvas" id="starsCanvas"></canvas>
+
+    <!-- 主容器 -->
+    <div class="main-container">
+
+        <!-- 标题 -->
+        <div class="header">
+            <div class="logo-icon">☁️</div>
+            <h1 class="site-title">夏帝云盘</h1>
+            <p class="site-subtitle">XIADI CLOUD · 精选资源导航</p>
+        </div>
+
+        <!-- 三个卡片 -->
+        <div class="cards-grid">
+
+            <!-- 卡片1：天子八级号卡网 -->
+            <a href="https://shop.zmfaka.cn/shop/LYJF0EFT"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="card card-shop"
+            title="点击跳转到天子八级号卡网">
+            <div class="card-icon-wrapper">🛒</div>
+            <div class="card-title">天子八级号卡网</div>
+            <div class="card-desc">优质号卡资源 · 点击前往</div>
+            <span class="card-action-hint">🔗 点击跳转 →</span>
+        </a>
+
+        <!-- 卡片2：公益直装网盘 -->
+        <a href="https://1816687913.share.123865.com/123pan/y2r6Vv-0XRQh"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="card card-pan"
+        title="点击跳转到公益直装网盘">
+        <div class="card-icon-wrapper">📦</div>
+        <div class="card-title">公益直装网盘</div>
+        <div class="card-desc">123云盘 · 公益资源分享</div>
+        <span class="card-action-hint">🔗 点击跳转 →</span>
+    </a>
+
+    <!-- 卡片3：QQ群 -->
+    <div class="card card-qq" id="qqCard" title="点击复制QQ群号">
+        <div class="card-icon-wrapper">💬</div>
+        <div class="card-title">官方QQ群</div>
+        <div class="card-desc">加入群聊 · 获取最新资源</div>
+        <span class="qq-number" id="qqNumber">1082664840</span>
+        <span class="card-action-hint">👆 点击复制群号</span>
+    </div>
+
+</div>
+</div>
+
+<!-- Toast提示 -->
+<div class="toast" id="toast"></div>
+
+<script>
+    // ============ 星空粒子背景 ============
+    (function() {
+        const canvas = document.getElementById('starsCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let stars = [];
+        const STAR_COUNT = 150;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        function createStars() {
+            stars = [];
+            for (let i = 0; i < STAR_COUNT; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 1.6 + 0.4,
+                    alpha: Math.random() * 0.7 + 0.3,
+                    alphaSpeed: (Math.random() - 0.5) * 0.015,
+                    speedX: (Math.random() - 0.5) * 0.25,
+                    speedY: (Math.random() - 0.5) * 0.25,
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, width, height);
+            for (let star of stars) {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(180,180,220,${star.alpha})`;
+                ctx.fill();
+
+                // 偶尔有微光
+                if (star.r > 1.2 && star.alpha > 0.65) {
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.r * 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(160,160,210,${star.alpha * 0.12})`;
+                    ctx.fill();
+                }
+            }
+        }
+
+        function updateStars() {
+            for (let star of stars) {
+                star.alpha += star.alphaSpeed;
+                if (star.alpha > 0.85 || star.alpha < 0.2) {
+                    star.alphaSpeed *= -1;
+                }
+                star.x += star.speedX;
+                star.y += star.speedY;
+                // 边界回绕
+                if (star.x < -10) star.x = width + 10;
+                if (star.x > width + 10) star.x = -10;
+                if (star.y < -10) star.y = height + 10;
+                if (star.y > height + 10) star.y = -10;
+            }
+        }
+
+        function animate() {
+            updateStars();
+            drawStars();
+            requestAnimationFrame(animate);
+        }
+
+        resize();
+        createStars();
+        animate();
+        window.addEventListener('resize', () => {
+            resize();
+            createStars();
+        });
+    })();
+
+    // ============ QQ群号复制功能 ============
+    (function() {
+        const qqNumberEl = document.getElementById('qqNumber');
+        const qqCard = document.getElementById('qqCard');
+        const toast = document.getElementById('toast');
+        const qqNumber = '1082664840';
+        let toastTimer = null;
+
+        function showToast(message, isSuccess = true) {
+            if (toastTimer) clearTimeout(toastTimer);
+            toast.textContent = message;
+            toast.className = 'toast';
+            if (isSuccess) {
+                toast.classList.add('success');
+            }
+            // 强制回流后添加show
+            void toast.offsetWidth;
+            toast.classList.add('show');
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+                toast.classList.remove('success');
+                toastTimer = null;
+            }, 2200);
+        }
+
+        function copyQQ() {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(qqNumber).then(() => {
+                    showToast('✅ QQ群号已复制：' + qqNumber, true);
+                }).catch(() => {
+                    fallbackCopy();
+                });
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        function fallbackCopy() {
+            const textarea = document.createElement('textarea');
+            textarea.value = qqNumber;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            textarea.style.top = '-9999px';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('✅ QQ群号已复制：' + qqNumber, true);
+                } else {
+                    showToast('⚠️ 复制失败，请手动复制', false);
+                }
+            } catch (e) {
+                showToast('⚠️ 复制失败，请手动复制', false);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // 点击QQ号码区域复制
+        qqNumberEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            copyQQ();
+        });
+
+        // 点击整个QQ卡片也可复制（但排除号码区域避免重复触发）
+        qqCard.addEventListener('click', (e) => {
+            if (e.target === qqNumberEl || qqNumberEl.contains(e.target)) {
+                return; // 已经由上面处理
+            }
+            copyQQ();
+        });
+
+        // 键盘支持
+        qqCard.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                copyQQ();
+            }
+        });
+        qqCard.setAttribute('tabindex', '0');
+        qqCard.setAttribute('role', 'button');
+        qqCard.setAttribute('aria-label', '点击复制QQ群号 ' + qqNumber);
+    })();
+</script>
+</body>
+</html>
